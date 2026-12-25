@@ -1,5 +1,5 @@
-// Version 9. Analytics configuration is in analytics.js.
-const legacyRoutes = {"about": "about.html", "research": "research.html", "publications": "publications.html", "experience": "experience.html", "awards": "experience.html#awards", "teaching": "teaching.html", "reading": "reading.html", "blog": "/blog/", "contact": "contact.html"};
+// Version 11. Analytics configuration is in analytics.js.
+const legacyRoutes = {"about": "about.html", "research": "research.html", "publications": "publications.html", "experience": "experience.html", "awards": "experience.html#awards", "teaching": "teaching.html", "reading": "reading.html", "blog": "/blog/", "photography": "photography.html", "contact": "contact.html"};
 if(document.body.dataset.page==='home' && legacyRoutes[location.hash.slice(1)]) location.replace(legacyRoutes[location.hash.slice(1)]);
 const year=document.getElementById('year'); if(year)year.textContent=new Date().getFullYear();
 const printButton=document.getElementById('printCV');
@@ -74,14 +74,14 @@ window.addEventListener('hashchange',revealTarget);
 (() => {
  const dialog=document.getElementById('siteSearch'); if(!dialog)return;
  const input=document.getElementById('searchInput'),results=document.getElementById('searchResults'),status=document.getElementById('searchStatus');
- const pages=['index.html','about.html','research.html','publications.html','experience.html','teaching.html','reading.html','contact.html','/blog/'];
+ const pages=['index.html','about.html','research.html','publications.html','experience.html','teaching.html','reading.html','photography.html','contact.html','/blog/'];
  const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
  function clean(el){const w=el.ownerDocument.createTreeWalker(el,NodeFilter.SHOW_TEXT),p=[];while(w.nextNode()){if(!w.currentNode.parentElement?.closest('[hidden],script,style,template'))p.push(w.currentNode.nodeValue.trim());}return p.filter(Boolean).join(' ').replace(/\s+/g,' ').trim();}
  function collect(doc,path){const entries=[];const main=doc.querySelector('main');if(!main)return entries;
  for(const sec of main.querySelectorAll('section')){
   if(sec.closest('[hidden]'))continue;const title=clean(sec.querySelector('h1,h2,h3')||sec);const body=clean(sec);if(!body)continue;
   entries.push({title,body,group:'Page',url:path+(sec.id?'#'+sec.id:'')});
-  for(const el of sec.querySelectorAll('article,details,.award,.tags')){if(el.closest('section')!==sec||el.closest('[hidden]'))continue;const heading=el.querySelector('h2,h3,summary');const b=clean(el);if(!b)continue;const essay=el.matches('.entry')?el.querySelector('h2 a'):null;entries.push({title:heading?clean(heading):'Research methods',body:el.dataset.search||b,group:title,url:essay?essay.getAttribute('href'):path+'#'+(el.id||sec.id||'')});}
+  for(const el of sec.querySelectorAll('article,details,.award,.tags,.photo-card')){if(el.closest('section')!==sec||el.closest('[hidden]'))continue;const heading=el.querySelector('h2,h3,summary');const b=clean(el);if(!b)continue;const essay=el.matches('.entry')?el.querySelector('h2 a'):null;entries.push({title:heading?clean(heading):(el.matches('.photo-card')?'Photograph':'Research methods'),body:el.dataset.search||b,group:title,url:essay?essay.getAttribute('href'):path+'#'+(el.id||sec.id||'')});}
  }return entries;}
  let all=null, misses=0, generation=0;
  async function index(){await scholarReady;return (await Promise.all(pages.map(async path=>{try{const url=new URL(path,location.href);const same=url.pathname===location.pathname||(path==='index.html'&&location.pathname.endsWith('/'));if(same)return collect(document,path);const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw Error();const doc=new DOMParser().parseFromString(await r.text(),'text/html');if(path==='publications.html')await loadScholar(doc);return collect(doc,path);}catch(e){misses++;return [];}}))).flat();}
@@ -100,3 +100,13 @@ window.addEventListener('hashchange',revealTarget);
  up.addEventListener('click',()=>move(-1));down.addEventListener('click',()=>move(1));
  box.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);if(document.fonts)document.fonts.ready.then(update);update();
 })();
+
+// Show genuine uploaded photographs, or an explicit pending-image placeholder.
+for(const card of document.querySelectorAll('.photo-card')){
+ const img=card.querySelector('img'),link=card.querySelector('.photo-link'),placeholder=card.querySelector('.photo-placeholder');
+ if(!img||!link||!placeholder)continue;
+ const show=()=>{if(img.naturalWidth>0){link.hidden=false;placeholder.hidden=true;}};
+ const missing=()=>{link.hidden=true;placeholder.hidden=false;};
+ img.addEventListener('load',show);img.addEventListener('error',missing);
+ if(img.complete){if(img.naturalWidth>0)show();else missing();}
+}

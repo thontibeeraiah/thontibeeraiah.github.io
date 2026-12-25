@@ -1,6 +1,6 @@
 // GoatCounter settings: enter your OWN registered site code below, not a password or API token.
 (() => {
-  const code = ''; // Example: thontibeeraiah (only if you registered that code)
+  const code = 'thontibeeraiah'; // Example: thontibeeraiah (only if you registered that code)
   const label = document.getElementById('visitCount');
   if (!/^[a-z0-9-]+$/i.test(code)) {if(label)label.textContent='Setup required';return;}
   if (location.hostname !== 'thontibeeraiah.github.io' || location.protocol !== 'https:') {if(label)label.textContent='Live site only';return;}

@@ -1,4 +1,4 @@
-// Version 8. No cookies, browser storage or analytics by default.
+// Version 9. Analytics configuration is in analytics.js.
 const legacyRoutes = {"about": "about.html", "research": "research.html", "publications": "publications.html", "experience": "experience.html", "awards": "experience.html#awards", "teaching": "teaching.html", "reading": "reading.html", "blog": "/blog/", "contact": "contact.html"};
 if(document.body.dataset.page==='home' && legacyRoutes[location.hash.slice(1)]) location.replace(legacyRoutes[location.hash.slice(1)]);
 const year=document.getElementById('year'); if(year)year.textContent=new Date().getFullYear();
@@ -91,18 +91,12 @@ window.addEventListener('hashchange',revealTarget);
  matches.slice(0,60).forEach(e=>{const li=document.createElement('li'),a=document.createElement('a'),title=document.createElement('strong'),desc=document.createElement('small');a.className='search-result';a.href=e.url;title.textContent=e.title;const i=norm(e.body).indexOf(terms[0]),start=Math.max(0,i-40);desc.textContent=e.group+' · '+(start?'…':'')+e.body.slice(start,start+150)+(e.body.length>start+150?'…':'');a.append(title,desc);li.append(a);results.append(li);a.addEventListener('click',()=>dialog.close());});}
  document.getElementById('searchOpen').addEventListener('click',()=>{dialog.showModal();input.focus();});document.getElementById('searchClose').addEventListener('click',()=>dialog.close());input.addEventListener('input',search);
 })();
-// VISITS: replace YOUR_GOATCOUNTER_CODE with the code selected when signing up.
-// Example: if the dashboard is example.goatcounter.com, use example.
+// Accessible, keyboard-friendly update navigation.
 (() => {
-  const code = 'YOUR_GOATCOUNTER_CODE';
-  const label = document.getElementById('visitCount');
-  if (!label || !/^[a-z0-9-]+$/i.test(code)) return;
-  if (!/^https?:$/.test(location.protocol)) {label.textContent='Online only';return;}
-  const base = 'https://' + code + '.goatcounter.com';
-  label.textContent='Loading…';
-  const tracker=document.createElement('script');tracker.async=true;
-  tracker.dataset.goatcounter=base+'/count';tracker.src='https://gc.zgo.at/count.js';document.head.append(tracker);
-  fetch(base+'/counter/TOTAL.json').then(r=>{if(!r.ok)throw Error('Counter unavailable');return r.json();})
-    .then(data=>{label.textContent=data.count ?? 'Unavailable';})
-    .catch(()=>{label.textContent='Unavailable';});
+ const box=document.getElementById('newsScroll'),up=document.getElementById('newsUp'),down=document.getElementById('newsDown');
+ if(!box||!up||!down)return;
+ const update=()=>{up.disabled=box.scrollTop<=1;down.disabled=box.scrollTop+box.clientHeight>=box.scrollHeight-2;};
+ const move=direction=>box.scrollBy({top:direction*Math.max(80,box.clientHeight*0.8),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ up.addEventListener('click',()=>move(-1));down.addEventListener('click',()=>move(1));
+ box.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);if(document.fonts)document.fonts.ready.then(update);update();
 })();
